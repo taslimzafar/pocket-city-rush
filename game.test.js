@@ -33,3 +33,10 @@ test('rotation and pause',()=>{
  run('save.stage=3;reset();const old=exits[0];for(let i=0;i<4;i++){route(exits.indexOf(queue[0]));finish()}pause();frame(previous+80)')
  assert.equal(run('old!==exits[0] && left===limit'),true)
 })
+
+test('daily pays once per UTC day',()=>{
+ const run=game()
+ for(let n=0;n<2;n++)run('modal.close();reset(true);while(!modal.open){route(exits.indexOf(queue[0]));finish()}')
+ assert.equal(run('save.coins'),100)
+ assert.equal(run('save.stage'),1)
+})
