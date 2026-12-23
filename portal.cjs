@@ -1,0 +1,11 @@
+// Standalone distribution build with local saves only.
+const fs=require('node:fs')
+let html=fs.readFileSync('index.html','utf8')
+ .replace(/<button id="(rank|profile|share)">[^<]+<\/button>/g,'')
+ .replace(/const publicGame=[\s\S]*?const dispatch=/,'const dispatch=')
+ .replace(/async function api\([\s\S]*?function shop\(/,'function shop(')
+ .replace(/\$\('#info'\)\.onclick=.*\n/,"$('#info').onclick=()=>popup('Local saves','Progress is stored in this browser when available. Clearing browser data may erase progress. This game build has no external accounts, payments or ad tracking.',[['Back',()=>{}]])\n")
+ .replace(/ \/\/ Provider is installed[\s\S]*? popup\('Traffic jam'/," popup('Traffic jam'")
+if(/https?:|fetch\(|showRewardedAd|navigator.clipboard/.test(html))throw Error('External feature still present')
+fs.mkdirSync('dist/portal',{recursive:true})
+fs.writeFileSync('dist/portal/index.html',html)

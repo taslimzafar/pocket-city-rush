@@ -12,3 +12,6 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+
+      - run: node portal.cjs
+      - run: PORTAL=1 node --test game.test.js

@@ -1,4 +1,4 @@
-# Pocket City Rush · Skyline 0.9
+# Pocket City Rush · Skyline 1.0 web
 
 Open index.html for offline play. Tap a symbol or use the left, up and right arrow keys. Escape pauses. Red signals briefly close a road, so wait or swap the next car. Freeze buys time. Upgrade buildings for a campaign bonus.
 
@@ -16,4 +16,4 @@ Test on real devices and authenticated accounts. Race scoring checks answers and
 
 ## Distribution
 
-For browser portals, ZIP the root index.html alone. The portable edition runs without a server and links to the official web game for online features. Use #daily to open the UTC challenge. The Android workflow produces an offline debug APK and an unsigned store preparation bundle. APK signing keys are temporary. Do not rely on in-place updates across debug builds.
+For browser portals, run node portal.cjs and ZIP only dist/portal/index.html at the archive root. The portable edition runs without a server and links to the official web game for online features. Use #daily to open the UTC challenge. The Android workflow produces an offline debug APK and an unsigned store preparation bundle. APK signing keys are temporary. Do not rely on in-place updates across debug builds.

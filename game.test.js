@@ -1,6 +1,6 @@
 const test=require('node:test'), assert=require('node:assert/strict')
 const vm=require('node:vm'), fs=require('node:fs')
-const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const script=fs.readFileSync(process.env.PORTAL?'dist/portal/index.html':'index.html','utf8').split('<script>')[1].split('</script>')[0]
 function game(storage={}){
  const buttons=[{style:{}},{style:{}},{style:{}}], els={}
  function el(key){return els[key]??={style:{},getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})}),
@@ -41,7 +41,7 @@ test('daily pays once per UTC day',()=>{
  assert.equal(run('save.stage'),1)
 })
 
-test('revive requires a rewarded result and cannot repeat',async()=>{
+if(!process.env.PORTAL)test('revive requires a rewarded result and cannot repeat',async()=>{
  const run=game()
  run('lives=0;gameOver()')
  assert.equal(run("modal.querySelector('div').children.length"),2)
@@ -96,4 +96,16 @@ test('old progress still loads and all lighting settings render',()=>{
  const run=game({value:JSON.stringify({stage:5,built:3,coins:227})})
  run('for(let i=0;i<3;i++){save.city=i;save.light=i;draw()}')
  assert.equal(run('save.coins+save.built+save.rush'),230)
+})
+
+test('invalid device saves recover safe map and economy values',()=>{
+ const run=game({value:JSON.stringify({stage:-1,built:0,up:15,coins:-100,city:9})})
+ assert.equal(run('save.stage===1 && save.up===0 && save.city===0 && save.coins===0'),true)
+})
+test('Rush Hour previews the next lane and rewards ten deliveries',()=>{
+ const run=game()
+ run("begin('Rush Hour');incoming=2;arrival=0;rushTick(20)")
+ assert.equal(run('lanes[1][1]'),2)
+ run("count=9;route(0);finish()")
+ assert.equal(run('save.coins'),15)
 })

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pocket City Rush · Skyline</title>
+<title>Pocket City Rush · Skyline 1.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f4f6ff;background:radial-gradient(circle at 30% 0,#263663,transparent 55%),#0c1021;min-height:100vh;font:600 16px system-ui;text-align:center}
 main{width:min(96%,1080px);margin:auto;padding:18px 0}
@@ -55,6 +55,7 @@ dialog{background:linear-gradient(145deg,#203a5a,#122344);border:1px solid #93cf
 dialog p{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(min-width:821px) and (max-height:760px){main{width:min(96%,calc(160vh - 252px))}aside{gap:6px}aside button{min-height:36px}footer{margin-top:7px}}
 @media(max-width:820px){#rush{grid-column:span 2}#build{grid-column:span 1}#lanes button{min-height:42px}}
+@media(max-height:540px) and (orientation:landscape){main{width:98%;min-width:0;padding:3px}header{height:39px}header button,footer button{padding:5px 8px}#logo{height:31px;width:31px}h1{font-size:20px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:9px}aside{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;margin:4px 0;gap:4px}aside button{font-size:14px;min-height:28px;padding:4px 1px;margin:0}aside small,#town{display:none}#rush,#build{grid-column:span 2}#map{max-width:calc((100dvh - 226px)*1.6);min-width:220px;margin:auto}canvas{margin:0;width:100%}#hint,section,footer,#clock{margin:4px 0}#hint{min-height:18px;font-size:14px}nav button,#lanes button{padding:5px 0;font-size:15px}#lanes button{min-height:30px;margin-bottom:4px}}
 </style>
 <main>
 <header><svg id="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#62efca"/><path d="M6 40L21 26L31 34L50 15L58 23V50H6" fill="#1f6282"/><path d="M3 53L18 36H46L61 53" fill="#142444"/><path d="M12 50L17 34Q18 30 23 30H41Q46 30 47 34L52 50V55H12Z" fill="#ffc440"/><path d="M19 41L22 34H42L45 41" fill="#243456"/><path d="M16 47H24M40 47H48" stroke="#fff" stroke-width="4"/></svg><h1>Pocket City <em>Rush</em></h1><span id="bank"></span><button id="mode">Modes</button><button id="pause" aria-label="Pause">Ⅱ</button></header>
@@ -79,6 +80,11 @@ const colors=['#ff536b','#ffc432','#32baff'], names=['Rose','Sun','Bay'], signs=
 const lots=['Corner café','Market hall','Beach hotel','City library','Sky tower','Arcade','Bakery','Botanic hall','Train station','Museum','Opera house','Observatory','Fire station','Marina','Aquarium','Gallery','Light rail','Stadium','Orchard','Solar lab','Music hall','Park lodge','Harbor tower','Planetarium','Flower market','Food plaza','Grand hotel','Sky garden','Central bank','City palace']
 let save={jobs:0,rush:0,skin:0,light:0,rescues:0,rent:0,up:0,record:0,deliveries:0,city:0,best:0,perfect:0,day:"",stage:1,coins:0,built:0,sound:true}
 try{Object.assign(save,JSON.parse(localStorage.getItem('rush1')))}catch{}
+// Repair invalid or incomplete device saves before selecting any map.
+for(const [field,upper] of Object.entries({city:2,stage:1000000,skin:3,coins:1e9,built:30,up:30,jobs:31,deliveries:1e9,best:1e6,record:1e6,rush:1e9,light:2,rent:9999999999999,rescues:1e9,perfect:1e6})){
+ if(!Number.isSafeInteger(save[field])||save[field]<0||save[field]>upper)save[field]=0
+}
+save.stage=Math.max(1,save.stage);save.up=Math.min(save.up,save.built)
 function persist(){
  try{localStorage.setItem('rush1',JSON.stringify(save))}catch{$('#warning').textContent='Storage unavailable. Progress lasts this session.'}
 }
@@ -103,7 +109,9 @@ $('#share').onclick=()=>{
  }],['Play daily',()=>$('#daily').onclick()],['Back',()=>{}]])
 }
 const dispatch=()=>mode==='Rush Hour'
+let nextLane=1,incoming=1
 function setupRush(){
+ nextLane=1;incoming=randomCar()
  lanes=[[0,1],[1],[2,0]];active=0;elapsed=points=0;arrival=2100;waits=[0,0,0]
  lives=3;goal=Infinity;map=0;exits=[0,1,2];switches=0;charge=1
  syncLane()
@@ -123,8 +131,11 @@ function rushTick(dt){
  if(arrival<=0){
  const open=lanes.map((l,i)=>l.length<3?i:-1).filter(i=>i>=0)
  if(open.length){
- const i=open[Math.floor(Math.random()*open.length)]
- lanes[i].push(randomCar())
+ const i=open.includes(nextLane)?nextLane:open[0]
+ lanes[i].push(incoming)
+ const room=open.filter(k=>lanes[k].length<3)
+ nextLane=room.length?room[Math.floor(Math.random()*room.length)]:-1
+ incoming=randomCar()
  if(!queue.length)syncLane()
  }
  arrival=Math.max(600,1900-elapsed*.022)
@@ -133,7 +144,7 @@ function rushTick(dt){
  for(let i=0;i<3;i++){
  waits[i]=lanes[i].length?waits[i]+dt:0
  if(waits[i]>=7000){
- lanes[i].shift();waits[i]=0;lives--;combo=0;syncLane();tone(120);hud()
+ lanes[i].shift();if(nextLane<0)nextLane=i;waits[i]=0;lives--;combo=0;syncLane();tone(120);hud()
  if(!lives){gameOver();return}
  }
  }
@@ -142,8 +153,10 @@ function rushTick(dt){
 function finishRush(){
  if(flight.ok){
  const bonus=lanes[active].length===3?20:0
- lanes[active].shift();waits[active]=0;count++;combo++;save.deliveries++
+ lanes[active].shift();if(nextLane<0)nextLane=active;waits[active]=0;count++;combo++;save.deliveries++
  points+=10+Math.min(combo,10)*2+bonus
+ save.best=Math.max(save.best,combo)
+ if(count%10===0)save.coins+=15
  if(combo%6===0)charge=Math.min(2,charge+1)
  if(count%8===0){shuffle();map=(map+1)%10}
  save.rush=Math.max(save.rush,points)
@@ -152,6 +165,13 @@ function finishRush(){
  if(!lives)gameOver()
 }
 function rushBoard(){
+ box(76,340,139,64,'#102743ef',12)
+ label(nextLane<0?'FULL':'INCOMING',145,357,14,'#94ffe2')
+ label(nextLane<0?'Clear a lane':'ABC'[nextLane]+'  '+signs[incoming]+'  '+names[incoming],145,383,18,nextLane<0?'#fff':colors[incoming])
+ box(505,340,142,64,'#102743ef',12)
+ label('COIN BONUS',576,357,14,'#ffe682')
+ label((10-count%10)+' cars left',576,383,18)
+ 
  for(let i=0;i<3;i++){
  const x=272+88*i
  box(x-41,263,82,193,'#263956',10)
@@ -176,7 +196,7 @@ function garage(){
 }
 $('#garage').onclick=garage
 $('#light').onclick=()=>{save.light=(save.light+1)%3;persist();hud();draw()}
-$('#rush').onclick=()=>popup('Rush Hour','Select a lane with A, B or C, then tap the matching destination. Each front car has seven seconds. Clear a full lane for 20 extra points. Every eight deliveries shift the signs.\n\nBest score · '+save.rush+'\nStarting ends this run.',[['Start shift',()=>begin('Rush Hour')],['Back',()=>{}]])
+$('#rush').onclick=()=>popup('Rush Hour','Select a lane with A, B or C, then tap the matching destination. Each front car has seven seconds. Clear a full lane for 20 extra points. Earn 15 coins every ten cars. Every eight deliveries shift the signs.\n\nBest score · '+save.rush+'\nStarting ends this run.',[['Start shift',()=>begin('Rush Hour')],['Back',()=>{}]])
 $('#stats').onclick=()=>popup('Driver log','Deliveries · '+save.deliveries+'\nBest streak · '+save.best+'\nPerfect shifts · '+save.perfect+'\nRush Hour · '+save.rush+' pts\nEndless · '+save.record+' cars\nEmergency calls · '+save.rescues+'\nCampaign income bonus · '+save.up*2+' coins per shift',[['Back',()=>{}]])
 function missions(){
  const jobs=[['Complete 25 deliveries',save.deliveries>=25,60],['Reach a streak of 12',save.best>=12,80],['Score 200 in Rush Hour',save.rush>=200,150],['Deliver 5 ambulances',save.rescues>=5,120],['Build a full block',save.built>=6,200]]
@@ -196,7 +216,7 @@ for(let i=0;i<3;i++)$('#lane'+i).onclick=()=>choose(i)
 function reset(daily=false){
  usedRevive=false
  if(daily)mode="Daily";else if(mode==="Daily")mode="Campaign"
- red=-1;traffic=hold=0;charge=1;switches=2;map=(save.stage-1)%10
+ red=-1;traffic=hold=0;charge=1;switches=2;map=mode==='Zen'?map:(save.stage-1)%10
  challenge=daily===true
  seed=Number(today().replaceAll('-',''))
 
@@ -619,7 +639,7 @@ $('canvas').onclick=e=>{
  ;[[115,a],[360+b,53],[605,c]].forEach(([u,v],i)=>{if(Math.abs(x-u)<65&&Math.abs(y-v)<45)route(i)})
 }
 function frame(now){
- const dt=Math.min(100,now-previous);previous=now
+ const dt=Math.max(0,Math.min(100,now-previous));previous=now
  if(running&&!modal.open){
  if(flight){flight.t+=dt;if(flight.t>=380)finish();else draw()}
  else if(dispatch()){rushTick(dt);if(now-lastDraw>=40){draw();lastDraw=now}}
