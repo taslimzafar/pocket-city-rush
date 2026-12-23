@@ -30,7 +30,7 @@ test('timeout, wrong exits and retry',()=>{
 })
 test('rotation and pause',()=>{
  const run=game()
- run('save.stage=3;reset();const old=exits[0];for(let i=0;i<4;i++){route(exits.indexOf(queue[0]));finish()}pause();frame(previous+80)')
+ run('save.stage=3;reset();const old=exits[0];for(let i=0;i<4;i++){traffic=1200;route(exits.indexOf(queue[0]));finish()}pause();frame(previous+80)')
  assert.equal(run('old!==exits[0] && left===limit'),true)
 })
 
@@ -39,4 +39,31 @@ test('daily pays once per UTC day',()=>{
  for(let n=0;n<2;n++)run('modal.close();reset(true);while(!modal.open){route(exits.indexOf(queue[0]));finish()}')
  assert.equal(run('save.coins'),100)
  assert.equal(run('save.stage'),1)
+})
+
+test('revive requires a rewarded result and cannot repeat',async()=>{
+ const run=game()
+ run('lives=0;gameOver()')
+ assert.equal(run("modal.querySelector('div').children.length"),2)
+ await run("modal.close();window.showRewardedAd=async()=>true;gameOver();modal.querySelector('div').children[0].onclick()")
+ assert.equal(run('lives'),1)
+ run('lives=0;gameOver()')
+ assert.equal(run("modal.querySelector('div').children.length"),2)
+})
+
+test('red light stops a car and freeze protects timer',()=>{
+ const run=game()
+ run("save.stage=2;reset();count=2;running=true;red=queue[0];route(exits.indexOf(red))")
+ assert.equal(run("flight"),null)
+ run("$('#boost').onclick();frame(previous+90)")
+ assert.equal(run("left===limit"),true)
+ run("traffic=1300;route(exits.indexOf(red));finish()")
+ assert.equal(run("count"),3)
+})
+test('all maps render, Zen has no penalty and endless tracks best',()=>{
+ const run=game()
+ run("for(let i=0;i<10;i++)begin('Zen',i);route(-1);finish()")
+ assert.equal(run('lives'),3)
+ run("begin('Endless');route(exits.indexOf(queue[0]));finish()")
+ assert.equal(run("save.record"),1)
 })

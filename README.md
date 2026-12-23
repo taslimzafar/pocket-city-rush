@@ -1,13 +1,13 @@
-# Pocket City Rush
+# Pocket City Rush · Rush Hour beta
 
-Open index.html in a modern browser. No install, build step or internet connection required.
+Open index.html for offline play. Tap a symbol or use the left, up and right arrow keys. Escape pauses. Red signals briefly close a road, so wait or swap the next car. Freeze buys time. Upgrade buildings for a campaign bonus.
 
-Match the front car to Rose, Sun or Bay using the three buttons or arrow keys. The timer starts on your first turn. A timeout or wrong turn costs a heart. From level three, routes rotate every four deliveries. Press Escape to pause.
-
-Earn five coins per delivery on level completion plus ten for each spare heart. Spend coins in Build to fill six city lots. Progress is stored in this browser when local storage is available.
+Campaign progresses through ten layouts. Zen offers untimed route practice. Endless tracks a personal best. Daily offers a UTC challenge. The hosted edition also supports manual cloud backups, profile deletion and a timed weekly race.
 
 ## Development
 
-The standalone HTML contains the Canvas renderer, controls and game logic. Run `node --test` with Node 22 to simulate play. For a local web preview run `python -m http.server 8080 --bind 127.0.0.1` and visit http://127.0.0.1:8080.
+Use Node 22.14 or newer. Run node --test and node build.mjs. The standalone client is in index.html. worker.mjs serves the compiled page and requires a DB binding and trusted platform identity headers. Never expose it behind an unauthenticated identity proxy. The web game is published separately through Sites. Android builds use SDK 35 in Actions. The debug APK includes the offline client and links to the hosted game for online play.
 
-This prototype has no accounts, tracking, ads or payments.
+## Release gates
+
+Test on real devices and authenticated accounts. Race scoring checks answers and timestamps but does not prevent automation. Cloud saves are player-controlled. No advertising SDK, store purchases or production signing credentials are bundled. The optional showRewardedAd callback must only be registered after consent and a provider reward signal. No cash rewards.
