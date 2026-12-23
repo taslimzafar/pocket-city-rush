@@ -3,7 +3,7 @@ const vm=require('node:vm'), fs=require('node:fs')
 const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 function game(storage={}){
  const buttons=[{style:{}},{style:{}},{style:{}}], els={}
- function el(key){return els[key]??={style:{},getContext:()=>new Proxy({},{get:()=>()=>{}}),
+ function el(key){return els[key]??={style:{},getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})}),
  querySelector:el,replaceChildren(){this.children=[]},append(b){this.children.push(b)},
  showModal(){this.open=true},close(){this.open=false}}}
  const context=vm.createContext({document:{querySelector:el,querySelectorAll:()=>buttons,createElement:()=>({})},
@@ -66,4 +66,34 @@ test('all maps render, Zen has no penalty and endless tracks best',()=>{
  assert.equal(run('lives'),3)
  run("begin('Endless');route(exits.indexOf(queue[0]));finish()")
  assert.equal(run("save.record"),1)
+})
+
+test('Rush Hour serves selected lane, expires overdue cars and records score',()=>{
+ const run=game()
+ run("begin('Rush Hour');choose(2);route(2);finish()")
+ assert.equal(run('lanes[2].length'),1)
+ assert.equal(run('save.rush'),12)
+ run("waits[1]=6990;rushTick(30)")
+ assert.equal(run('lives'),2)
+ run("begin('Campaign')")
+ assert.equal(run('queue.length'),3)
+})
+test('contract rewards cannot be claimed twice',()=>{
+ const run=game()
+ run("save.deliveries=26;missions();modal.querySelector('div').children[0].onclick()")
+ assert.equal(run('save.coins'),60)
+ assert.ok(run("modal.querySelector('div').children[0].disabled"))
+})
+
+test('rush freeze and empty queues recover',()=>{
+ const run=game()
+ run("begin('Rush Hour');hold=200;waits[0]=300; rushTick(100)")
+ assert.equal(run('waits[0]'),300)
+ run("hold=0;lanes=[[],[],[]];syncLane();arrival=0;rushTick(50)")
+ assert.equal(run('queue.length'),1)
+})
+test('old progress still loads and all lighting settings render',()=>{
+ const run=game({value:JSON.stringify({stage:5,built:3,coins:227})})
+ run('for(let i=0;i<3;i++){save.city=i;save.light=i;draw()}')
+ assert.equal(run('save.coins+save.built+save.rush'),230)
 })

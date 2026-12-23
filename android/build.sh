@@ -6,7 +6,9 @@ mkdir -p dist/apk/{assets,classes}
 cp index.html dist/apk/assets/
 cd dist/apk
 javac --release 8 -classpath "$sdk" -d classes ../../android/Game.java
-d8 --lib "$sdk" --min-api 26 --output . classes/io/github/taslimzafar/pocketcityrush/Game.class
+d8 --lib "$sdk" --min-api 26 --output . classes/io/github/taslimzafar/pocketcityrush/*.class
+dexdump classes.dex > dex.txt
+grep -Fq 'Game$1;' dex.txt
 aapt package -f -M ../../android/AndroidManifest.xml -I "$sdk" -S ../../android/res -A assets -F raw.apk
 aapt add raw.apk classes.dex
 zipalign -f 4 raw.apk aligned.apk

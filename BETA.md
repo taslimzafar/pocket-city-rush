@@ -2,7 +2,9 @@
 
 ## Store draft
 
-Direct traffic, beat the lights and grow a waterfront city.
+Three lanes. Seven seconds. Can you keep the harbor moving?
+
+Pick a queue and match the front car to a destination before the lane timer empties. Every eighth delivery changes the signs. Complete city contracts and unlock new car styles, from racing stripes to a gold spoiler.
 
 Match each car to its destination. Watch for ambulances and shifting signs. When the lights turn red, swap your queue or freeze the clock. Build a city across five blocks, earn rent and practice ten junctions at your own pace. Try the daily route or compete for a weekly time in the web edition.
 

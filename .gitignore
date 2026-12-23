@@ -1,3 +1,9 @@
 node_modules/
 .env*
 dist/
+
+android/bundle/.gradle/
+android/bundle/src/
+android/bundle/build/
+*.jks
+*.keystore

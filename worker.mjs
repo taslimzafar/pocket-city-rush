@@ -1,5 +1,5 @@
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}})
-const fields={rent:9999999999999,city:2,best:1000000,perfect:1000000,stage:1000000,coins:1e9,built:30,record:1e6,up:30,skin:3,deliveries:1e9}
+const fields={rush:1e9,light:2,jobs:31,rescues:1e9,rent:9999999999999,city:2,best:1000000,perfect:1000000,stage:1000000,coins:1e9,built:30,record:1e6,up:30,skin:3,deliveries:1e9}
 function clean(s){
  if(!s||typeof s!=='object'||!s.stage)return null
  let out={}
