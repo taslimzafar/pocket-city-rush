@@ -47,6 +47,7 @@ let queue,exits,lives,count,goal,combo,left,limit,running,flight,previous,audio
 const randomCar=()=>Math.floor(Math.random()*3)
 const cities=['Greenwich','Sunset Pier','Polar Bay']
 const today=()=>new Date().toISOString().slice(0,10)
+let usedRevive=false
 let challenge=false,seed=0
 function nextCar(){
  if(!challenge)return randomCar()
@@ -54,6 +55,7 @@ function nextCar(){
  return seed%3
 }
 function reset(daily=false){
+ usedRevive=false
  challenge=daily===true
  seed=Number(today().replaceAll('-',''))
 
@@ -133,13 +135,32 @@ function route(i){
  flight={i,ok,t:0};tone(ok?520+combo*18:135)
  $('#hint').textContent=ok?'Delivered!':i<0?'Traffic jam!':'Wrong exit!'
 }
+function gameOver(){
+ const options=[['Retry',()=>reset(challenge)],['Campaign',reset]]
+ // Provider is installed only after consent and ad availability checks.
+ if(!challenge&&!usedRevive&&typeof window.showRewardedAd==='function'){
+ options.unshift(['Watch ad for one heart',async()=>{
+   usedRevive=true
+   running=false
+   popup('Bonus heart','Waiting for the ad…',[['Cancel',gameOver]])
+   const ticket=modal.querySelector('div').children[0]
+   let earned=false
+   try{earned=await window.showRewardedAd()===true}catch{}
+   if(!modal.open||modal.querySelector('div').children[0]!==ticket)return
+   modal.close()
+   if(!earned)return gameOver()
+   lives=1;left=limit;previous=performance.now();running=true;hud();draw()
+ }])
+ }
+ popup('Traffic jam',count+' cars delivered. Try the same level again.',options)
+}
 function finish(){
  if(flight.ok){
  count++;combo++;queue.shift();save.best=Math.max(save.best,combo);queue.push(nextCar())
  if((challenge||save.stage>=3)&&count%4===0)shuffle()
  }else{lives--;combo=0}
  flight=null;hud();draw()
- if(!lives)popup('Traffic jam',count+' cars delivered. Try the same level again.',[['Retry',()=>reset(challenge)],['Campaign',reset]])
+ if(!lives)gameOver()
  else if(count===goal){
  if(lives===3)save.perfect++
  if(challenge){const bonus=save.day===today()?0:100;save.day=today();save.coins+=bonus;persist();hud();popup("Daily complete","+"+bonus+" coins · New challenge at midnight UTC",[["Campaign",reset]]);return}

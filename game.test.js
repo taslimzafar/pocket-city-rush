@@ -40,3 +40,13 @@ test('daily pays once per UTC day',()=>{
  assert.equal(run('save.coins'),100)
  assert.equal(run('save.stage'),1)
 })
+
+test('revive requires a rewarded result and cannot repeat',async()=>{
+ const run=game()
+ run('lives=0;gameOver()')
+ assert.equal(run("modal.querySelector('div').children.length"),2)
+ await run("modal.close();window.showRewardedAd=async()=>true;gameOver();modal.querySelector('div').children[0].onclick()")
+ assert.equal(run('lives'),1)
+ run('lives=0;gameOver()')
+ assert.equal(run("modal.querySelector('div').children.length"),2)
+})
