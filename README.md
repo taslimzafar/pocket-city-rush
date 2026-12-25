@@ -1,19 +1,92 @@
-# Pocket City Rush · Skyline 1.0 web
+<p align="center">
+  <a href="https://pocket-city-rush-tz.springycycle8.chatgpt.site/"><img src="./skyline-banner.png" alt="Pocket City Rush · Skyline 1.0 — Three lanes, seven seconds" width="100%"></a>
+</p>
+<p align="center">
+  <a href="https://pocket-city-rush-tz.springycycle8.chatgpt.site/"><img src="./play-now.png" width="260" alt="🎮 Play Now"></a>
+</p>
+<p align="center">
+  <a href="https://pocket-city-rush-tz.springycycle8.chatgpt.site/">🎮 <b>Play Now</b></a> ·
+  <a href="https://pocket-city-rush-tz.springycycle8.chatgpt.site/#daily">Daily Sprint</a> ·
+  <a href="https://taslimzafar.itch.io/pocket-city-rush">Play on itch.io</a>
+</p>
+<p align="center">
+  <img src="./rush-badges.svg" width="400" alt="5 modes · 10 junctions · Touch and keyboard">
+</p>
 
-Open index.html for offline play. Tap a symbol or use the left, up and right arrow keys. Escape pauses. Red signals briefly close a road, so wait or swap the next car. Freeze buys time. Upgrade buildings for a campaign bonus.
+# Pocket City Rush
 
-In Rush Hour, choose a lane with A, B or C or tap a lane, then select a destination. Each queue has its own seven-second front-car deadline. Clearing a full lane earns a bonus. Unlock styles at 10, 35 and 100 deliveries. City contracts pay once per local save.
+Three cars are waiting. One road just turned red. **Which car do you send first?**
 
-Campaign progresses through ten layouts. Zen offers untimed route practice. Endless tracks a personal best. Daily offers a UTC challenge. The hosted edition also supports manual cloud backups, profile deletion and a timed weekly race.
+Match the symbol on the front car to **◆ Rose**, **● Sun** or **▲ Bay**. Watch the signs as they move. A wrong turn or a timeout costs a heart. Deliver cars to earn coins, then spend them on your waterfront city.
 
-## Development
+<p align="center">
+  <a href="https://pocket-city-rush-tz.springycycle8.chatgpt.site/"><img src="./rush-hour.gif" width="640" alt="Gameplay showing cars leaving the three queues and turning onto matching roads"></a>
+</p>
 
-Use Node 22.14 or newer. Run node --test and node build.mjs. The standalone client is in index.html. worker.mjs serves the compiled page and requires a DB binding and trusted platform identity headers. Never expose it behind an unauthenticated identity proxy. The web game is published separately through Sites. Android builds use SDK 35 in Actions. The debug APK includes the offline client and links to the hosted game for online play.
+## Pick your shift
 
-## Release gates
+| Mode | Objective |
+| --- | --- |
+| **Rush Hour** | Each lane has its own seven-second deadline. Empty a packed lane for a bonus. |
+| **Campaign** | Work through ten junctions and upgrade buildings for a campaign bonus. |
+| **Zen** | Practice turns without a timer. |
+| **Endless** | Keep the intersection moving and beat your personal best. |
+| **Daily Sprint** | Try the challenge for the current UTC day. |
 
-Test on real devices and authenticated accounts. Race scoring checks answers and timestamps but does not prevent automation. Cloud saves are player-controlled. No advertising SDK, store purchases or production signing credentials are bundled. The optional showRewardedAd callback must only be registered after consent and a provider reward signal. No cash rewards.
+Unlock car styles at **10, 35 and 100 deliveries**. Each city contract pays once per local save.
 
-## Distribution
+## Controls
 
-For browser portals, run node portal.cjs and ZIP only dist/portal/index.html at the archive root. The portable edition runs without a server and links to the official web game for online features. Use #daily to open the UTC challenge. The Android workflow produces an offline debug APK and an unsigned store preparation bundle. APK signing keys are temporary. Do not rely on in-place updates across debug builds.
+| Action | Keyboard | Touch or mouse |
+| --- | --- | --- |
+| Choose a Rush Hour lane | <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> | Select the lane |
+| Send a car left, up or right | <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> | Select the matching sign |
+| Pause | <kbd>Esc</kbd> | Select Pause |
+
+**Tip** — When a red light blocks your route, wait for green, use **Swap** to change cars or spend **Freeze** to buy time.
+
+| Waterfront junction | Polar Bay |
+| :---: | :---: |
+| [![Three queues at the waterfront intersection](./junction.png)](./junction.png) | [![Polar Bay gameplay](./polar-bay.png)](./polar-bay.png) |
+
+## Where progress lives
+
+Play immediately in a browser. Local progress stays with that browser and site when storage is available. Clearing site data removes it. The official web edition also supports manual cloud backups, profile deletion and a timed weekly race. The itch.io and offline editions keep separate local saves.
+
+## Run locally
+
+Download the repository and open `index.html` in a modern browser for offline play. No dependencies are needed for the game itself.
+
+For development, use Git and Node.js 22.14 or newer.
+
+```sh
+git clone https://github.com/taslimzafar/pocket-city-rush.git
+cd pocket-city-rush
+node --test
+node build.mjs
+node portal.cjs
+```
+
+| Component | Implementation |
+| --- | --- |
+| [Browser game](index.html) | HTML, CSS, JavaScript and Canvas |
+| [Hosted edition](worker.mjs) | JavaScript worker with a DB binding and trusted platform identity headers |
+| [Portal export](portal.cjs) | ZIP only the generated `dist/portal/index.html` at the archive root |
+| [Android](android/) | GitHub Actions and SDK 35 produce a debug APK and unsigned bundle |
+
+The official website deploys separately through Sites. Never trust identity headers from an unauthenticated proxy. Race validation checks answers and timestamps but cannot prevent automation. Cloud saves are player-controlled.
+
+<details>
+<summary>Release notes for maintainers</summary>
+
+The Android debug build includes the offline client and links to online play. Temporary signing keys mean in-place debug upgrades may fail. No production keys, advertising SDK or store purchases are bundled. Register the optional `showRewardedAd` callback only after consent and a provider reward signal. There are no cash rewards.
+
+</details>
+
+## Ideas for future updates
+
+- Test touch controls on more physical phones and tablets.
+- Expand authenticated backup and restore testing across devices.
+- Add an optional reduced-motion setting for busy junctions.
+
+**Enjoyed your shift?** Star this repository to find it again, or [start another round](https://pocket-city-rush-tz.springycycle8.chatgpt.site/).
